@@ -1,0 +1,570 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Компактный аудиоплеер</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, sans-serif;
+        }
+        
+        body {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            background-color: #ffffff;
+            padding: 20px;
+        }
+        
+        .player-container {
+            width: 100%;
+            max-width: 100%;
+            background-color: #ffffff;
+            border-radius: 12px;
+            overflow: hidden;
+            padding: 18px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.05);
+            border: 1px solid #eaeaea;
+        }
+        
+        .player-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 15px;
+            flex-wrap: wrap;
+            gap: 12px;
+        }
+        
+        .track-info {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            flex: 1;
+            min-width: 200px;
+        }
+        
+        .track-icon {
+            width: 36px;
+            height: 36px;
+            border-radius: 8px;
+            background-color: #f5f5f7;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #666;
+            font-size: 16px;
+            flex-shrink: 0;
+        }
+        
+        .track-text {
+            flex: 1;
+            overflow: hidden;
+        }
+        
+        .track-title {
+            font-size: 16px;
+            font-weight: 600;
+            color: #333;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            line-height: 1.2;
+        }
+        
+        .track-artist {
+            font-size: 14px;
+            color: #888;
+            font-weight: 400;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            line-height: 1.2;
+        }
+        
+        .controls {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+        
+        .control-btn {
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            background-color: transparent;
+            border: none;
+            color: #666;
+            font-size: 15px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.2s ease;
+        }
+        
+        .control-btn:hover {
+            background-color: #f5f5f7;
+            color: #333;
+        }
+        
+        .control-btn:active {
+            transform: scale(0.95);
+        }
+        
+        .play-pause {
+            width: 38px;
+            height: 38px;
+            background-color: #3a86ff;
+            color: white;
+            font-size: 16px;
+        }
+        
+        .play-pause:hover {
+            background-color: #2a76ef;
+            color: white;
+        }
+        
+        .volume-control {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            margin-left: 5px;
+        }
+        
+        .volume-icon {
+            color: #666;
+            font-size: 15px;
+            width: 18px;
+        }
+        
+        .volume-slider {
+            width: 80px;
+            height: 4px;
+            -webkit-appearance: none;
+            background: #f0f0f0;
+            border-radius: 2px;
+            outline: none;
+            cursor: pointer;
+        }
+        
+        .volume-slider::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            background: #3a86ff;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        
+        .volume-slider::-webkit-slider-thumb:hover {
+            width: 14px;
+            height: 14px;
+        }
+        
+        .progress-area {
+            margin-bottom: 12px;
+        }
+        
+        .progress-bar {
+            height: 4px;
+            width: 100%;
+            background-color: #f0f0f0;
+            border-radius: 2px;
+            margin-bottom: 6px;
+            cursor: pointer;
+            position: relative;
+        }
+        
+        .progress {
+            height: 100%;
+            width: 0%;
+            background-color: #3a86ff;
+            border-radius: 2px;
+            position: relative;
+            transition: width 0.1s linear;
+        }
+        
+        .progress::after {
+            content: '';
+            position: absolute;
+            right: -6px;
+            top: 50%;
+            transform: translateY(-50%);
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            background-color: #3a86ff;
+            box-shadow: 0 0 4px rgba(58, 134, 255, 0.5);
+            opacity: 0;
+            transition: opacity 0.2s;
+        }
+        
+        .progress-bar:hover .progress::after {
+            opacity: 1;
+        }
+        
+        .timer {
+            display: flex;
+            justify-content: space-between;
+            color: #999;
+            font-size: 12px;
+            font-weight: 500;
+        }
+        
+        .audio-link {
+            text-align: center;
+        }
+        
+        .audio-link a {
+            color: #3a86ff;
+            font-size: 14px;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+        }
+        
+        .audio-link a:hover {
+            text-decoration: underline;
+        }
+        
+        .audio-link i {
+            font-size: 12px;
+        }
+        
+        /* Скрываем стандартный аудио элемент */
+        #audioElement {
+            display: none;
+        }
+        
+        /* Адаптивность */
+        @media (max-width: 768px) {
+            .player-header {
+                flex-direction: column;
+                align-items: stretch;
+                gap: 15px;
+            }
+            
+            .controls {
+                justify-content: center;
+                margin-top: 5px;
+            }
+            
+            .volume-control {
+                margin-left: 0;
+            }
+            
+            .volume-slider {
+                width: 100px;
+            }
+        }
+        
+        @media (max-width: 480px) {
+            .player-container {
+                padding: 15px;
+            }
+            
+            .track-info {
+                gap: 10px;
+            }
+            
+            .track-icon {
+                width: 34px;
+                height: 34px;
+                font-size: 15px;
+            }
+            
+            .track-title {
+                font-size: 15px;
+            }
+            
+            .track-artist {
+                font-size: 13px;
+            }
+            
+            .control-btn {
+                width: 34px;
+                height: 34px;
+                font-size: 14px;
+            }
+            
+            .play-pause {
+                width: 36px;
+                height: 36px;
+                font-size: 15px;
+            }
+            
+            .volume-slider {
+                width: 70px;
+            }
+        }
+        
+        @media (max-width: 360px) {
+            .controls {
+                gap: 6px;
+            }
+            
+            .control-btn {
+                width: 32px;
+                height: 32px;
+                font-size: 13px;
+            }
+            
+            .play-pause {
+                width: 34px;
+                height: 34px;
+                font-size: 14px;
+            }
+            
+            .volume-slider {
+                width: 60px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="player-container">
+        <div class="player-header">
+            <div class="track-info">
+                <div class="track-icon">
+                    <i class="fas fa-music"></i>
+                </div>
+                <div class="track-text">
+                    <div class="track-title">Попурри NEW (2026)</div>
+                    <div class="track-artist">Мужской хор ВГУ</div>
+                </div>
+            </div>
+            
+            <div class="controls">
+                <button class="control-btn" id="prevBtn" title="Назад на 10 секунд">
+                    <i class="fas fa-backward"></i>
+                </button>
+                
+                <button class="control-btn play-pause" id="playPauseBtn" title="Воспроизвести/Пауза">
+                    <i class="fas fa-play"></i>
+                </button>
+                
+                <button class="control-btn" id="nextBtn" title="Вперед на 10 секунд">
+                    <i class="fas fa-forward"></i>
+                </button>
+                
+                <button class="control-btn" id="repeatBtn" title="Повтор">
+                    <i class="fas fa-redo"></i>
+                </button>
+                
+                <div class="volume-control">
+                    <i class="fas fa-volume-up volume-icon"></i>
+                    <input type="range" class="volume-slider" id="volumeSlider" min="0" max="100" value="70" title="Громкость">
+                </div>
+            </div>
+        </div>
+        
+        <div class="progress-area">
+            <div class="progress-bar" id="progressBar">
+                <div class="progress" id="progress"></div>
+            </div>
+            <div class="timer">
+                <span id="currentTime">0:00</span>
+                <span id="duration">0:00</span>
+            </div>
+        </div>
+        
+        <div class="audio-link">
+            <a href="https://menschoirvsu.github.io/music/%D0%9C%D1%83%D0%B6%D1%81%D0%BA%D0%BE%D0%B9%20%D1%85%D0%BE%D1%80%20%D0%92%D0%93%D0%A3%20-%20%D0%9F%D0%BE%D0%BF%D1%83%D1%80%D1%80%D0%B8%20NEW%20(2026).mp3" target="_blank">
+                <i class="fas fa-external-link-alt"></i>
+                Ссылка на аудио
+            </a>
+        </div>
+        
+        <!-- Скрытый аудио элемент -->
+        <audio id="audioElement" controls>
+            <source src="https://menschoirvsu.github.io/music/%D0%9C%D1%83%D0%B6%D1%81%D0%BA%D0%BE%D0%B9%20%D1%85%D0%BE%D1%80%20%D0%92%D0%93%D0%A3%20-%20%D0%9F%D0%BE%D0%BF%D1%83%D1%80%D1%80%D0%B8%20NEW%20(2026).mp3" type="audio/mpeg" />
+        </audio>
+    </div>
+
+    <script>
+        // Получаем элементы DOM
+        const audio = document.getElementById('audioElement');
+        const playPauseBtn = document.getElementById('playPauseBtn');
+        const playPauseIcon = playPauseBtn.querySelector('i');
+        const progressBar = document.getElementById('progressBar');
+        const progress = document.getElementById('progress');
+        const currentTimeEl = document.getElementById('currentTime');
+        const durationEl = document.getElementById('duration');
+        const volumeSlider = document.getElementById('volumeSlider');
+        const prevBtn = document.getElementById('prevBtn');
+        const nextBtn = document.getElementById('nextBtn');
+        const repeatBtn = document.getElementById('repeatBtn');
+        
+        // Состояние плеера
+        let isPlaying = false;
+        let isRepeating = false;
+        
+        // Форматирование времени в мм:сс
+        function formatTime(time) {
+            const minutes = Math.floor(time / 60);
+            const seconds = Math.floor(time % 60);
+            return `${minutes}:${seconds < 10 ? '0' : ''}${seconds}`;
+        }
+        
+        // Обновление прогресс-бара
+        function updateProgress() {
+            const currentTime = audio.currentTime;
+            const duration = audio.duration;
+            
+            if (duration) {
+                const progressPercent = (currentTime / duration) * 100;
+                progress.style.width = `${progressPercent}%`;
+                
+                currentTimeEl.textContent = formatTime(currentTime);
+                durationEl.textContent = formatTime(duration);
+            }
+        }
+        
+        // Установка позиции воспроизведения при клике на прогресс-бар
+        function setProgress(e) {
+            const width = this.clientWidth;
+            const clickX = e.offsetX;
+            const duration = audio.duration;
+            
+            if (duration) {
+                audio.currentTime = (clickX / width) * duration;
+            }
+        }
+        
+        // Воспроизведение/пауза
+        function togglePlayPause() {
+            if (isPlaying) {
+                audio.pause();
+                playPauseIcon.classList.remove('fa-pause');
+                playPauseIcon.classList.add('fa-play');
+            } else {
+                audio.play();
+                playPauseIcon.classList.remove('fa-play');
+                playPauseIcon.classList.add('fa-pause');
+            }
+            
+            isPlaying = !isPlaying;
+        }
+        
+        // Управление громкостью
+        function setVolume() {
+            const volume = volumeSlider.value / 100;
+            audio.volume = volume;
+            
+            // Обновление иконки громкости
+            const volumeIcon = document.querySelector('.volume-icon');
+            if (volume === 0) {
+                volumeIcon.classList.remove('fa-volume-up', 'fa-volume-down');
+                volumeIcon.classList.add('fa-volume-mute');
+            } else if (volume < 0.5) {
+                volumeIcon.classList.remove('fa-volume-up', 'fa-volume-mute');
+                volumeIcon.classList.add('fa-volume-down');
+            } else {
+                volumeIcon.classList.remove('fa-volume-down', 'fa-volume-mute');
+                volumeIcon.classList.add('fa-volume-up');
+            }
+        }
+        
+        // Переключение повторения
+        function toggleRepeat() {
+            isRepeating = !isRepeating;
+            repeatBtn.style.color = isRepeating ? '#3a86ff' : '#666';
+            audio.loop = isRepeating;
+        }
+        
+        // Перемотка вперед/назад
+        function skipForward() {
+            audio.currentTime = Math.min(audio.duration, audio.currentTime + 10);
+        }
+        
+        function skipBackward() {
+            audio.currentTime = Math.max(0, audio.currentTime - 10);
+        }
+        
+        // Обновление UI при загрузке аудио
+        audio.addEventListener('loadedmetadata', () => {
+            durationEl.textContent = formatTime(audio.duration);
+        });
+        
+        // Обновление прогресса во время воспроизведения
+        audio.addEventListener('timeupdate', updateProgress);
+        
+        // Сброс воспроизведения при завершении трека
+        audio.addEventListener('ended', () => {
+            isPlaying = false;
+            playPauseIcon.classList.remove('fa-pause');
+            playPauseIcon.classList.add('fa-play');
+            
+            // Если включено повторение, начинаем заново
+            if (isRepeating) {
+                audio.currentTime = 0;
+                audio.play();
+                isPlaying = true;
+                playPauseIcon.classList.remove('fa-play');
+                playPauseIcon.classList.add('fa-pause');
+            }
+        });
+        
+        // Обработчики событий
+        playPauseBtn.addEventListener('click', togglePlayPause);
+        progressBar.addEventListener('click', setProgress);
+        volumeSlider.addEventListener('input', setVolume);
+        repeatBtn.addEventListener('click', toggleRepeat);
+        
+        // Для кнопок вперед/назад используем перемотку
+        prevBtn.addEventListener('click', skipBackward);
+        nextBtn.addEventListener('click', skipForward);
+        
+        // Управление с клавиатуры
+        document.addEventListener('keydown', (e) => {
+            // Пробел для воспроизведения/паузы
+            if (e.code === 'Space') {
+                e.preventDefault();
+                togglePlayPause();
+            }
+            
+            // Стрелки для громкости
+            if (e.code === 'ArrowUp') {
+                e.preventDefault();
+                volumeSlider.value = Math.min(100, parseInt(volumeSlider.value) + 10);
+                setVolume();
+            }
+            
+            if (e.code === 'ArrowDown') {
+                e.preventDefault();
+                volumeSlider.value = Math.max(0, parseInt(volumeSlider.value) - 10);
+                setVolume();
+            }
+            
+            // Стрелки для перемотки
+            if (e.code === 'ArrowRight') {
+                e.preventDefault();
+                skipForward();
+            }
+            
+            if (e.code === 'ArrowLeft') {
+                e.preventDefault();
+                skipBackward();
+            }
+        });
+        
+        // Инициализация громкости
+        setVolume();
+        
+        // Установка начального времени
+        audio.addEventListener('loadeddata', () => {
+            currentTimeEl.textContent = formatTime(audio.currentTime);
+        });
+    </script>
+</body>
+</html>
